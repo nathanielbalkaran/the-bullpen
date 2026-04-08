@@ -1,26 +1,270 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=VT323&display=swap');
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-term-bg: #1a1a1a;
+  --color-term-txt: #ffffff;
+  --color-term-accent: #007BFF;
+  --color-term-danger: #FF3B30;
+  --font-pixel: 'VT323', monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ── HARD FONT OVERRIDE ── */
+* {
+  font-family: 'VT323', monospace !important;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+body, button, div, span, p, input, h1, h2, h3, h4, pre {
+  font-family: 'VT323', monospace !important;
+  font-size: 1.4rem !important;
+  line-height: 1.2 !important;
+  text-transform: lowercase !important;
+}
+
+/* Elements that need their own sizing */
+h2 {
+  font-size: 1.8rem !important;
+}
+
+h3 {
+  font-size: 1.5rem !important;
+}
+
+pre {
+  font-size: inherit !important;
+  text-transform: none !important;
+}
+
+
+
+@layer base {
+  body {
+    background-color: var(--color-term-bg);
+    color: var(--color-term-txt);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .keep-case {
+    text-transform: none !important;
+  }
+
+  .ascii-art {
+    white-space: pre-wrap;
+    font-size: clamp(10px, 1.2vw, 14px) !important;
+    line-height: 1.1 !important;
+    overflow: hidden;
+    text-transform: none !important;
+  }
+
+  /* Header Title ASCII — bigger, bolder */
+  .ascii-header {
+    white-space: pre;
+    font-size: clamp(6px, 0.85vw, 11px) !important;
+    line-height: 1.05 !important;
+    overflow: hidden;
+    text-transform: none !important;
+    text-align: center;
+    color: var(--color-term-accent);
+    text-shadow: 0 0 6px var(--color-term-accent);
+  }
+
+  /* The Subtle CRT Wrapper — faint neutral lines (readable on white text) */
+  .scanlines {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 10000;
+    background: linear-gradient(
+      rgba(255, 255, 255, 0) 50%,
+      rgba(255, 255, 255, 0.05) 50%
+    );
+    background-size: 100% 2px;
+    opacity: 0.45;
+  }
+
+  /* Glitch effect animation */
+  .glitch-anim {
+    animation: glitch 200ms infinite;
+  }
+  
+  @keyframes glitch {
+    0% { opacity: 1; transform: translate(0, 0); }
+    33% { opacity: 0.8; transform: translate(-2px, 1px); }
+    66% { opacity: 0.9; transform: translate(2px, -1px); }
+    100% { opacity: 1; transform: translate(0, 0); }
+  }
+
+  /* Brutalist command prompt button styles */
+  .btn-command {
+    text-align: left;
+    background: transparent;
+    color: var(--color-term-txt);
+    outline: 2px solid var(--color-term-accent);
+    border: none;
+    padding: 0.5rem 1rem;
+    font-family: 'VT323', monospace !important;
+    font-size: 1.4rem !important;
+    cursor: pointer;
+    transition: all 0s;
+    text-transform: lowercase !important;
+  }
+  
+  .btn-command:hover {
+    background: var(--color-term-accent);
+    color: var(--color-term-bg);
+    box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Active/pressed state for keyboard feedback */
+  .btn-command.key-active,
+  .btn-command:active {
+    background: var(--color-term-accent);
+    color: var(--color-term-bg);
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.6);
+    transform: scale(0.97);
+  }
+
+  .blink {
+    animation: blink-animation 1s steps(2, start) infinite;
+  }
+
+  @keyframes blink-animation {
+    to {
+      visibility: hidden;
+    }
+  }
+  
+  /* Update your Narrative CSS */
+  .narrative-text {
+    line-height: 1.6 !important;
+    letter-spacing: 0.02em !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    max-width: 60ch !important; /* Limits width for optimal reading speed */
+  }
+
+  /* Typewriter cursor hack */
+  .typewriter-cursor::after {
+    content: '█';
+    animation: blink-animation 1s steps(2, start) infinite;
+    color: var(--color-term-accent);
+    margin-left: 2px;
+  }
+
+  /* ── Hidden scrollbar for retro aesthetic ── */
+  .terminal-scroll {
+    max-height: 90vh;
+    overflow-y: auto;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+  }
+  .terminal-scroll::-webkit-scrollbar {
+    display: none; /* Chrome/Safari */
+  }
+
+  /* Minimal HR / divider spacing */
+  hr, .terminal-hr {
+    margin: 0.5rem 0 !important;
+    border: none;
+    border-top: 1px solid var(--color-term-txt);
+  }
+
+  /* Flex-shrink for ASCII art & headers on small screens */
+  .shrinkable {
+    flex-shrink: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Post-mortem: dim flickering danger frame */
+  @keyframes term-border-flicker {
+    0%,
+    100% {
+      border-color: rgba(120, 24, 24, 0.45);
+      box-shadow:
+        0 0 4px rgba(255, 0, 0, 0.12),
+        inset 0 0 8px rgba(255, 0, 0, 0.04);
+    }
+    40% {
+      border-color: rgba(220, 60, 60, 0.75);
+      box-shadow:
+        0 0 14px rgba(255, 40, 40, 0.28),
+        inset 0 0 12px rgba(255, 0, 0, 0.08);
+    }
+    55% {
+      border-color: rgba(90, 20, 20, 0.4);
+      box-shadow:
+        0 0 2px rgba(255, 0, 0, 0.08),
+        inset 0 0 4px rgba(255, 0, 0, 0.03);
+    }
+  }
+
+  .termination-shell {
+    border: 1px dashed rgba(160, 40, 40, 0.55);
+    animation: term-border-flicker 2.2s ease-in-out infinite;
+  }
+
+  .termination-screen-text {
+    font-family: "VT323", monospace !important;
+    font-size: 1.35rem !important;
+    line-height: 1.35 !important;
+    color: rgba(255, 255, 255, 0.92) !important;
+    text-transform: lowercase !important;
+    letter-spacing: 0.02em !important;
+  }
+
+  @keyframes minigame-flicker {
+    0%,
+    100% {
+      opacity: 1;
+      filter: brightness(1);
+    }
+    50% {
+      opacity: 0.9;
+      filter: brightness(1.12);
+    }
+  }
+
+  .flicker-soft {
+    animation: minigame-flicker 2.4s ease-in-out infinite;
+  }
+}
+
+/* ── RESUME PAPER: undo global terminal overrides ──
+   Placed at end of file with doubled specificity to beat * !important */
+.resume-paper.resume-paper,
+.resume-paper.resume-paper *,
+.resume-paper.resume-paper h1,
+.resume-paper.resume-paper h2,
+.resume-paper.resume-paper h3,
+.resume-paper.resume-paper h4,
+.resume-paper.resume-paper p,
+.resume-paper.resume-paper div,
+.resume-paper.resume-paper span,
+.resume-paper.resume-paper li,
+.resume-paper.resume-paper ul,
+.resume-paper.resume-paper button {
+  font-family: 'Times New Roman', Times, serif !important;
+  text-transform: none !important;
+  -webkit-font-smoothing: auto !important;
+  -moz-osx-font-smoothing: auto !important;
+}
+
+.resume-paper.resume-paper h1 { font-size: 26px !important; line-height: 1.2 !important; }
+.resume-paper.resume-paper h2 { font-size: 16px !important; line-height: 1.4 !important; }
+.resume-paper.resume-paper h3 { font-size: 13px !important; line-height: 1.4 !important; }
+.resume-paper.resume-paper p,
+.resume-paper.resume-paper div,
+.resume-paper.resume-paper span,
+.resume-paper.resume-paper li {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
 }
